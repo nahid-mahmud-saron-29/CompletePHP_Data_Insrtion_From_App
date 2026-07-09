@@ -85,8 +85,6 @@ public class MainActivity extends AppCompatActivity {
             TextView nameLayout = myView.findViewById(R.id.nameLayout);
             TextView phoneLayout = myView.findViewById(R.id.phoneLayout);
             TextView emailLayout = myView.findViewById(R.id.emailLayout);
-            Button insertButtonLayout = myView.findViewById(R.id.insertButtonLayout);
-            Button deleteButtonLayout = myView.findViewById(R.id.deleteButtonLayout);
             TextView itemNumberLayout = myView.findViewById(R.id.itemNumberLayout);
 
             HashMap<String, String> hashMapTwo = arrayList.get(position);
@@ -105,15 +103,58 @@ public class MainActivity extends AppCompatActivity {
         }
     } //myAdapterLast
     public void dataCenter(){
+        btnLoad.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String name = etName.getText().toString().trim();
+                String phone = etPhone.getText().toString().trim();
+                String email = etEmail.getText().toString().trim();
+                String image = "https://i.pinimg.com/736x/d1/70/43/d1704363a554f380c7630facf50ff78b.jpg"; // ডামি ইমেজ
+
+                if (name.isEmpty() || phone.isEmpty() || email.isEmpty()){
+                    return;
+                }
+
+                String insertURL = "http://192.168.0.107/professional/insertion.php";
+                StringRequest insertRequest = new StringRequest(Request.Method.POST, insertURL, new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String s) {
+                        etName.setText("");
+                        etPhone.setText("");
+                        etEmail.setText("");
+                        dataCenter(); // ইনসার্ট শেষে লিস্ট রিফ্রেশ করার জন্য আবার কল করা হলো
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        volleyError.printStackTrace();
+                    }
+                })
+                {
+                    @Override
+                    protected java.util.Map<String, String> getParams() {
+                        HashMap<String, String> params = new HashMap<>();
+                        params.put("namePHP", name);
+                        params.put("phonePHP", phone);
+                        params.put("emailPHP", email);
+                        params.put("imagePHP", image);
+                        return params;
+                    }
+                };
+                RequestQueue insertQueue = Volley.newRequestQueue(MainActivity.this);
+                insertQueue.add(insertRequest);
+            }
+        }); //buttonLoadLast
+
         RequestQueue queue = Volley.newRequestQueue(this);
-        String url = "http://192.168.0.107/professional/dataGroup.php";
+        String url = "http://192.168.0.107/professional/fetch.php";
         StringRequest stringRequest = new StringRequest(Request.Method.GET, url,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
                         try {
                             JSONArray jsonArray = new JSONArray(response);
-
+                            arrayList.clear();
                             for (int i=0; i<jsonArray.length(); i++){
                                 JSONObject jsonObject = jsonArray.getJSONObject(i);
 
